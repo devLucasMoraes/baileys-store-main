@@ -1,0 +1,204 @@
+### Variáveis de ambiente
+@baseUrl = http://localhost:3000
+@sessionId = my-session-123
+@jid = 5511999999999@s.whatsapp.net
+@groupJid = 120363123456789012@g.us
+
+################################################################################
+### SESSIONS
+################################################################################
+
+### Listar todas as sessões
+GET {{baseUrl}}/sessions
+
+### Buscar uma sessão específica
+GET {{baseUrl}}/sessions/{{sessionId}}
+
+### Status da sessão
+GET {{baseUrl}}/sessions/{{sessionId}}/status
+
+### Adicionar nova sessão
+POST {{baseUrl}}/sessions/add
+Content-Type: application/json
+
+{
+  "sessionId": "{{sessionId}}"
+}
+
+### Adicionar sessão com SSE (Server-Sent Events)
+GET {{baseUrl}}/sessions/{{sessionId}}/add-sse
+
+### Deletar sessão
+DELETE {{baseUrl}}/sessions/{{sessionId}}
+
+################################################################################
+### CHATS
+################################################################################
+
+### Listar todos os chats
+GET {{baseUrl}}/{{sessionId}}/chats
+
+### Listar chats com paginação
+GET {{baseUrl}}/{{sessionId}}/chats?cursor=0&limit=20
+
+### Buscar chat específico
+GET {{baseUrl}}/{{sessionId}}/chats/{{jid}}
+
+### Buscar chat específico com paginação
+GET {{baseUrl}}/{{sessionId}}/chats/{{jid}}?cursor=0&limit=50
+
+################################################################################
+### CONTACTS
+################################################################################
+
+### Listar todos os contatos
+GET {{baseUrl}}/{{sessionId}}/contacts
+
+### Listar contatos com paginação
+GET {{baseUrl}}/{{sessionId}}/contacts?cursor=0&limit=30
+
+### Listar contatos bloqueados
+GET {{baseUrl}}/{{sessionId}}/contacts/blocklist
+
+### Bloquear contato
+POST {{baseUrl}}/{{sessionId}}/contacts/blocklist/update
+Content-Type: application/json
+
+{
+  "jid": "{{jid}}",
+  "action": "block"
+}
+
+### Desbloquear contato
+POST {{baseUrl}}/{{sessionId}}/contacts/blocklist/update
+Content-Type: application/json
+
+{
+  "jid": "{{jid}}",
+  "action": "unblock"
+}
+
+### Verificar contato
+GET {{baseUrl}}/{{sessionId}}/contacts/{{jid}}
+
+### Obter foto do contato
+GET {{baseUrl}}/{{sessionId}}/contacts/{{jid}}/photo
+
+################################################################################
+### GROUPS
+################################################################################
+
+### Listar todos os grupos
+GET {{baseUrl}}/{{sessionId}}/groups
+
+### Listar grupos com paginação
+GET {{baseUrl}}/{{sessionId}}/groups?cursor=0&limit=20
+
+### Buscar grupo específico
+GET {{baseUrl}}/{{sessionId}}/groups/{{groupJid}}
+
+### Obter foto do grupo
+GET {{baseUrl}}/{{sessionId}}/groups/{{groupJid}}/photo
+
+################################################################################
+### MESSAGES
+################################################################################
+
+### Listar todas as mensagens
+GET {{baseUrl}}/{{sessionId}}/messages
+
+### Listar mensagens com paginação
+GET {{baseUrl}}/{{sessionId}}/messages?cursor=0&limit=50
+
+### Enviar mensagem de texto
+POST {{baseUrl}}/{{sessionId}}/messages/send
+Content-Type: application/json
+
+{
+  "jid": "{{jid}}",
+  "type": "number",
+  "message": {
+    "text": "Olá! Esta é uma mensagem de teste."
+  }
+}
+
+### Enviar mensagem para grupo
+POST {{baseUrl}}/{{sessionId}}/messages/send
+Content-Type: application/json
+
+{
+  "jid": "{{groupJid}}",
+  "type": "group",
+  "message": {
+    "text": "Olá grupo! Mensagem de teste."
+  }
+}
+
+### Enviar mensagem com opções
+POST {{baseUrl}}/{{sessionId}}/messages/send
+Content-Type: application/json
+
+{
+  "jid": "{{jid}}",
+  "type": "number",
+  "message": {
+    "text": "Mensagem com opções"
+  },
+  "options": {
+    "quoted": true,
+    "linkPreview": false
+  }
+}
+
+### Enviar imagem
+POST {{baseUrl}}/{{sessionId}}/messages/send
+Content-Type: application/json
+
+{
+  "jid": "{{jid}}",
+  "type": "number",
+  "message": {
+    "image": {
+      "url": "https://exemplo.com/imagem.jpg"
+    },
+    "caption": "Legenda da imagem"
+  }
+}
+
+### Enviar mensagens em massa
+POST {{baseUrl}}/{{sessionId}}/messages/send/bulk
+Content-Type: application/json
+
+[
+  {
+    "jid": "5511999999999@s.whatsapp.net",
+    "type": "number",
+    "message": {
+      "text": "Mensagem 1"
+    }
+  },
+  {
+    "jid": "5511888888888@s.whatsapp.net",
+    "type": "number",
+    "message": {
+      "text": "Mensagem 2"
+    }
+  }
+]
+
+### Download de mídia
+POST {{baseUrl}}/{{sessionId}}/messages/download
+Content-Type: application/json
+
+{
+  "key": {
+    "remoteJid": "{{jid}}",
+    "id": "MESSAGE_ID_HERE",
+    "fromMe": false
+  },
+  "message": {
+    "imageMessage": {
+      "url": "MESSAGE_URL_HERE"
+    }
+  }
+}
