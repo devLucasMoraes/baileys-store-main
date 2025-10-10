@@ -4,7 +4,7 @@ export type BaileysEventHandler<T extends keyof BaileysEventMap> = (
   args: BaileysEventMap[T]
 ) => void;
 
-type TransformPrisma<T, TransformObject> = T extends Long
+type Transform<T, TransformObject> = T extends Long
   ? number
   : T extends Uint8Array
   ? Buffer
@@ -17,14 +17,14 @@ type TransformPrisma<T, TransformObject> = T extends Long
   : T;
 
 /** Transform unsupported types into supported Prisma types */
-export type MakeTransformedPrisma<
+export type MakeTransformed<
   T extends Record<string, any>,
   TransformObject extends boolean = true
 > = {
-  [K in keyof T]: TransformPrisma<T[K], TransformObject>;
+  [K in keyof T]: Transform<T[K], TransformObject>;
 };
 
-type SerializePrisma<T> = T extends Buffer
+type Serialize<T> = T extends Buffer
   ? {
       type: 'Buffer';
       data: number[];
@@ -35,6 +35,6 @@ type SerializePrisma<T> = T extends Buffer
   ? never
   : T;
 
-export type MakeSerializedPrisma<T extends Record<string, any>> = {
-  [K in keyof T]: SerializePrisma<T[K]>;
+export type MakeSerialized<T extends Record<string, any>> = {
+  [K in keyof T]: Serialize<T[K]>;
 };

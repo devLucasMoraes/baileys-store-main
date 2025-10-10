@@ -2,7 +2,7 @@ import type { BaileysEventEmitter } from 'baileys';
 import { Contact } from '../database/entities/Contact';
 import { getContactRepository, useLogger } from '../shared';
 import type { BaileysEventHandler } from '../types';
-import { transformPrisma } from '../utils';
+import { transform } from '../utils';
 
 export default function contactHandler(sessionId: string, event: BaileysEventEmitter) {
   const contactRepository = getContactRepository();
@@ -26,7 +26,7 @@ export default function contactHandler(sessionId: string, event: BaileysEventEmi
 
       // Upsert para cada contato
       for (const contact of contacts) {
-        const data = transformPrisma(contact);
+        const data = transform(contact);
         const existing = await queryRunner.manager.findOne(Contact, {
           where: { id: String(data.id), sessionId },
         });
@@ -60,7 +60,7 @@ export default function contactHandler(sessionId: string, event: BaileysEventEmi
   const upsert: BaileysEventHandler<'contacts.upsert'> = async (contacts) => {
     try {
       for (const contact of contacts) {
-        const data = transformPrisma(contact);
+        const data = transform(contact);
         const existing = await contactRepository.findOne({
           where: { id: String(data.id), sessionId },
         });
@@ -82,7 +82,7 @@ export default function contactHandler(sessionId: string, event: BaileysEventEmi
   const update: BaileysEventHandler<'contacts.update'> = async (updates) => {
     for (const update of updates) {
       try {
-        const data = transformPrisma(update);
+        const data = transform(update);
         const existing = await contactRepository.findOne({
           where: { id: update.id!, sessionId },
         });

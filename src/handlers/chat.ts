@@ -3,7 +3,7 @@ import { In } from 'typeorm';
 import { Chat } from '../database/entities/Chat';
 import { getChatRepository, useLogger } from '../shared';
 import type { BaileysEventHandler } from '../types';
-import { transformPrisma } from '../utils';
+import { transform } from '../utils';
 
 export default function chatHandler(sessionId: string, event: BaileysEventEmitter) {
   const chatRepository = getChatRepository();
@@ -33,7 +33,7 @@ export default function chatHandler(sessionId: string, event: BaileysEventEmitte
 
       const chatsToCreate = chats
         .filter((c) => !existingIds.includes(c.id))
-        .map((c) => ({ ...transformPrisma(c), sessionId }));
+        .map((c) => ({ ...transform(c), sessionId }));
 
       if (chatsToCreate.length > 0) {
         await queryRunner.manager.save(Chat, chatsToCreate);
@@ -52,7 +52,7 @@ export default function chatHandler(sessionId: string, event: BaileysEventEmitte
   const upsert: BaileysEventHandler<'chats.upsert'> = async (chats) => {
     try {
       for (const chat of chats) {
-        const data = transformPrisma(chat);
+        const data = transform(chat);
         const existing = await chatRepository.findOne({
           where: { id: String(data.id), sessionId },
         });
@@ -74,7 +74,7 @@ export default function chatHandler(sessionId: string, event: BaileysEventEmitte
   const update: BaileysEventHandler<'chats.update'> = async (updates) => {
     for (const update of updates) {
       try {
-        const data = transformPrisma(update);
+        const data = transform(update);
         const existing = await chatRepository.findOne({
           where: { id: update.id!, sessionId },
         });

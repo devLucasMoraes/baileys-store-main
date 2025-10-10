@@ -3,16 +3,17 @@ import { downloadMediaMessage } from 'baileys';
 import type { RequestHandler } from 'express';
 
 import { getMessageRepository } from '@/shared';
-import { delay as delayMs, serializePrisma } from '../utils';
+import { delay as delayMs, serialize } from '../utils';
 import { getSession, jidExists, logger } from '../wa';
 
 export const list: RequestHandler = async (req, res) => {
   try {
     const { sessionId } = req.params;
     const { cursor = undefined, limit = 25 } = req.query;
-    
+
     const messageRepository = getMessageRepository();
-    const queryBuilder = messageRepository.createQueryBuilder('message')
+    const queryBuilder = messageRepository
+      .createQueryBuilder('message')
       .where('message.sessionId = :sessionId', { sessionId })
       .orderBy('message.pkId', 'ASC')
       .take(Number(limit));
@@ -21,7 +22,7 @@ export const list: RequestHandler = async (req, res) => {
       queryBuilder.andWhere('message.pkId > :cursor', { cursor: Number(cursor) });
     }
 
-    const messages = (await queryBuilder.getMany()).map((m) => serializePrisma(m));
+    const messages = (await queryBuilder.getMany()).map((m) => serialize(m));
 
     res.status(200).json({
       data: messages,

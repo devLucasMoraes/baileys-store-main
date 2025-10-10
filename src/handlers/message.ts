@@ -4,7 +4,7 @@ import { In } from 'typeorm';
 import { Message } from '../database/entities/Message';
 import { getChatRepository, getMessageRepository, useLogger } from '../shared';
 import type { BaileysEventHandler } from '../types';
-import { transformPrisma } from '../utils';
+import { transform } from '../utils';
 
 const getKeyAuthor = (key: WAMessageKey | undefined | null) =>
   (key?.fromMe ? 'me' : key?.participant || key?.remoteJid) || '';
@@ -27,7 +27,7 @@ export default function messageHandler(sessionId: string, event: BaileysEventEmi
       }
 
       const messagesToSave = messages.map((message) => ({
-        ...transformPrisma(message),
+        ...transform(message),
         remoteJid: message.key.remoteJid!,
         id: message.key.id!,
         sessionId,
@@ -54,7 +54,7 @@ export default function messageHandler(sessionId: string, event: BaileysEventEmi
         for (const message of messages) {
           try {
             const jid = jidNormalizedUser(message.key.remoteJid!);
-            const data = transformPrisma(message);
+            const data = transform(message);
 
             const existing = await messageRepository.findOne({
               where: {
@@ -121,7 +121,7 @@ export default function messageHandler(sessionId: string, event: BaileysEventEmi
         const mergedData = { ...existing, ...updateData };
         await messageRepository.update(
           { id: key.id!, remoteJid: key.remoteJid!, sessionId },
-          transformPrisma(mergedData)
+          transform(mergedData)
         );
       } catch (e) {
         logger.error(e, 'An error occured during message update');
